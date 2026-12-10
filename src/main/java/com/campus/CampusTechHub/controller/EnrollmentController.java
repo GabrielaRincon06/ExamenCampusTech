@@ -111,7 +111,8 @@ public class EnrollmentController {
             @PathVariable("workshopId") Long workshopId
             @Valid @RequestAttribute AttendanceRequest request
     ) {
-        return ResponseEntity.ok(resourceService.getResourcesByWorkshop(workshopId));
+        return ResponseEntity.ok(resourceService.getResourcesByWorkshop(workshopId))
+                ;
     }
 }
 
