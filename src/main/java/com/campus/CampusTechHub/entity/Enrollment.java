@@ -46,5 +46,4 @@ public class Enrollment {
     private boolean attended;
 
 
-
 }

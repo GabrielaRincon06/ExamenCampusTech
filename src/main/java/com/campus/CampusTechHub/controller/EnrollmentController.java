@@ -1,23 +1,19 @@
 package com.campus.CampusTechHub.controller;
 
+import com.campus.CampusTechHub.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
-import com.campus.CampusTechHub.dto.EnrollmentResponse;
-import com.campus.CampusTechHub.dto.UserResponse;
 import com.campus.CampusTechHub.service.EnrollmentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 
@@ -101,5 +97,24 @@ public class EnrollmentController {
                 enrollmentService.findAttendees(workshopId)
         );
     }
+
+    @GetMapping("/workshops/{workshopId}/enrollments/{userId}/attendance")
+    @Operation(summary = "consultar el estado del taller", description = "devuelve el estado del taller. Requiere Admin")
+    @ApiResponse({
+            @ApiResponse(responseCode = "200", description = "operacion exitosa"),
+            @ApiResponse(responseCode = "400", description = "Petición inválida"),
+            @ApiResponse(responseCode = "401", description = "Autenticación requerida"),
+            @ApiResponse(responseCode = "403", description = "Permiso insuficiente")
+
+    })
+    public ResponseEntity<List<ResourceResponse>> findAttendance (
+            @PathVariable("workshopId") Long workshopId
+            @Valid @RequestAttribute AttendanceRequest request
+    ) {
+        return ResponseEntity.ok(resourceService.getResourcesByWorkshop(workshopId));
+    }
+}
+
+
 }
 

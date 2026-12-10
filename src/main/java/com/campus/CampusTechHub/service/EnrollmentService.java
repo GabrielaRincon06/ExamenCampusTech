@@ -6,6 +6,7 @@ import com.campus.CampusTechHub.entity.Enrollment;
 import com.campus.CampusTechHub.entity.User;
 import com.campus.CampusTechHub.entity.WorkShop;
 import com.campus.CampusTechHub.entity.WorkShopStatus;
+import com.campus.CampusTechHub.exception.BusinessRuleException;
 import com.campus.CampusTechHub.exception.WorkShopNotFoundException;
 import com.campus.CampusTechHub.repository.EnrollmentRepository;
 import com.campus.CampusTechHub.repository.UserRepository;
@@ -74,7 +75,7 @@ public class EnrollmentService {
         User user = findAuthenticatedUser(email);
         WorkShop workshop = findWorkshopForUpdate(workshopId);
 
-        if (workshop.getStatus() != WorkShopStatus.PROGRAMADO) {
+        if (workshop.getStatus() != WorkShopStatus.PROGRAMADO ) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Solo puedes cancelar tu inscripción en un taller programado"
@@ -116,6 +117,29 @@ public class EnrollmentService {
                 ))
                 .toList();
     }
+    @Transactional
+    public void cambioEstado(Long workshopId) {
+        WorkShop workshop = findWorkshopForUpdate(workshopId);
+
+        if (workshop.getStatus() != WorkShopStatus.EN_CURSO || workshop.getStatus() != WorkShopStatus.FINALIZADO ) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT,"El taller esta programado o cancelado");
+        }
+
+        return findWorkshopForUpdate(workshopId)
+                .stream()
+                .map(Enrollment::getId)
+                .map(enrollment -> new UserResponse(
+                        enrollment.getId(),
+                        enrollment.getUser(),
+                        enrollment.getWorkshop(),
+                        enrollment.getAttended()
+
+                ))
+                .toList();
+
+    }
+
+
 
     private User findAuthenticatedUser(String email) {
         return userRepository.findByEmail(email)
