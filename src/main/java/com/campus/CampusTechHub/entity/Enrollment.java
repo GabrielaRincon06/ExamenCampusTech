@@ -42,6 +42,9 @@ public class Enrollment {
     @Column(nullable = false)
     private Instant enrolledAt;
 
+    @Column(nullable = false)
+    private boolean attended;
+
 
 
 }
